@@ -223,3 +223,5 @@ html.v22{--c22a:#8AB4FF;--c22b:#B9A6FF;--c22g:#F5D48A}
 /* 팝업이 열리면 지도 위 컨트롤을 잠시 숨겨 팝업이 가려지지 않게 */
 .mapwrap21 .mapbar21,.mapwrap21 .cnt21,.mapwrap21 .rng22,.mapwrap21 .leaflet-control-zoom{transition:opacity .2s ease}
 .mapwrap21.pop22on .mapbar21,.mapwrap21.pop22on .cnt21,.mapwrap21.pop22on .rng22,.mapwrap21.pop22on .leaflet-control-zoom{opacity:0;pointer-events:none}
+.dot22.near,.dot22.event,.dot22.travel{border-radius:4px;transform:rotate(45deg);border-width:1.5px}
+.leaflet-marker-icon:hover .dot22.near,.leaflet-marker-icon:hover .dot22.event{transform:rotate(45deg) scale(1.15)}

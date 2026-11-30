@@ -579,7 +579,8 @@ function mountMain22(elId, opts) {
     P.plain.forEach(p => {
       const col = PINCOL21[p.layer === "near" || p.layer === "travel" ? "event" : p.layer] || p.color || "#8AB4FF";
       if (p.circleKm) L.circle([p.lat, p.lon], { radius: p.circleKm * 1000, color: col, weight: 1, fillColor: col, fillOpacity: .06, interactive: false }).addTo(plain);
-      L.marker([p.lat, p.lon], { icon: dot22(col, p.layer === "home" ? 18 : 12, "", p.layer), title: p.title }).bindPopup(pinPopupHtml20(p), { className: "pop21 pop22", maxWidth: 280 }).addTo(plain);
+      const mk = L.marker([p.lat, p.lon], { icon: dot22(col, p.layer === "home" ? 18 : 13, "", p.layer), title: p.title, zIndexOffset: p.layer === "home" ? 900 : 0 }).bindPopup(pinPopupHtml20(p), { className: "pop21 pop22", maxWidth: 280 });
+      if (p.layer === "home" || p.layer === "world" || p.layer === "interest" || p.circleKm) mk.addTo(plain); else cl.addLayer(mk);   // 행사 핀도 묶어서 겹침 방지
       if (p.layer !== "world" && p.layer !== "interest") pts.push([p.lat, p.lon]);
     });
     if (_heat22 && L.heatLayer) heat = L.heatLayer(P.evs.map(e => [e.lat, e.lon, e.src === "card" ? .55 : 1]), { radius: 24, blur: 22, maxZoom: 13, minOpacity: .3, gradient: { .15: "#2d3a9e", .4: "#8AB4FF", .65: "#B9A6FF", .85: "#F9A8D4", 1: "#F5D48A" } }).addTo(map);
