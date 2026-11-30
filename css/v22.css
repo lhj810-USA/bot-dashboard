@@ -225,3 +225,4 @@ html.v22{--c22a:#8AB4FF;--c22b:#B9A6FF;--c22g:#F5D48A}
 .mapwrap21.pop22on .mapbar21,.mapwrap21.pop22on .cnt21,.mapwrap21.pop22on .rng22,.mapwrap21.pop22on .leaflet-control-zoom{opacity:0;pointer-events:none}
 .dot22.near,.dot22.event,.dot22.travel{border-radius:4px;transform:rotate(45deg);border-width:1.5px}
 .leaflet-marker-icon:hover .dot22.near,.leaflet-marker-icon:hover .dot22.event{transform:rotate(45deg) scale(1.15)}
+#play22{min-width:108px;justify-content:center}

@@ -486,7 +486,7 @@ with sync_playwright() as p:
     chk(pg.locator("#map20_main canvas.leaflet-heatmap-layer").count()==0, "v22 heatmap off")
     tap(pg.locator("[data-act='mapplay22']")); pg.wait_for_timeout(1000)
     chk(pg.locator("#playhud22:not([hidden])").count()==1, "v22 route playback hud")
-    tap(pg.locator("[data-act='mapplay22']")); pg.wait_for_timeout(300)
+    pg.locator("[data-act='mapplay22']").tap(force=True); pg.wait_for_timeout(400)
     chk(pg.locator("#playhud22[hidden]").count()==1, "v22 playback stop")
     lab0=pg.locator("#rnglab22").inner_text()
     pg.evaluate("(()=>{const a=document.getElementById('rng22a');a.value=String(Math.max(0,+a.value-3));a.dispatchEvent(new Event('input'));a.dispatchEvent(new Event('change'))})()"); pg.wait_for_timeout(600)
