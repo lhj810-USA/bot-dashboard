@@ -160,11 +160,19 @@ except Exception as e: warn.append("reco:" + str(e)[:80])
 # ---------- fun ----------
 try:
     items = {i["id"]: i for i in pm.get("items") or []}
-    for pid in (pm.get("onThisDay") or {}).get("sameMonthIds") or []:
+    otd = pm.get("onThisDay") or {}
+    _ids = list(dict.fromkeys((otd.get("exactIds") or []) + (otd.get("sameMonthIds") or [])))
+    _old = [x for x in _ids if (items.get(x) or {}).get("date", "")[:4] != str(TODAY.year)]
+    for pid in (_old + [x for x in _ids if x not in _old])[:3]:   # 지난해 사진 우선, 사진 카드는 최대 3장
         i = items.get(pid)
         if i:
             yrs = TODAY.year - int(i["date"][:4])
-            add(funs, type="photo", title=f"{yrs}년 전 이맘때 · {i.get('loc') or '사진'}", body=f"{i['date']} {i.get('src','')} 사진", photoId=pid, src=["photosMeta.onThisDay"], go="photos")
+            ttl = f"{yrs}년 전 이맘때" if yrs > 0 else ("이번 달 사진" if i["date"][:10] != TODAY.strftime("%Y-%m-%d") else "오늘 찍은 사진")
+            add(funs, type="photo", title=f"{ttl} · {i.get('loc') or i['date'][5:].replace('-', '/')}", body=f"{i['date']} {i.get('src','')} 사진", photoId=pid, src=["photosMeta.onThisDay"], go="photos")
+    lh = J("location-history.json") or {}
+    if (lh.get("months") or []):
+        lm = lh["months"][-1]; ins0 = (lh.get("insights") or [{}])[0]
+        add(funs, type="place", title=f"{int(lm['ym'][5:])}월 이동 히스토리 · {lm['places']}곳", body=(ins0.get("t") or "") + " · 월간 랩 보기", src=["locHist (사진 GPS · 카드 가맹점 추정)"], go="wrapped22", est=True)
     ws = [i for i in items.values() if (i.get("loc") or "").startswith("White Sands")]
     if ws:
         add(funs, type="photo", title=f"White Sands 여행 {len(ws)}장", body=ws[0]["date"] + " · 사진 지도에서 위치 보기", photoId=ws[0]["id"], src=["photosMeta.items"], go="photos")

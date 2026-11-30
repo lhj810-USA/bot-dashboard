@@ -211,7 +211,10 @@ def main():
             print("skip", fn, ex, file=sys.stderr)
 
     items.sort(key=lambda x: x.get("ts") or "", reverse=True)
-    items = items[:MAX_PHOTOS]
+    # v22: 위치 히스토리용 GPS 사진은 항상 보존, 나머지는 최신순으로 채움
+    gps_items = [it for it in items if it.get("lat") is not None and it.get("lon") is not None]
+    rest = [it for it in items if it not in gps_items][:max(0, MAX_PHOTOS - len(gps_items))]
+    items = sorted(gps_items + rest, key=lambda x: x.get("ts") or "", reverse=True)
 
     months = {}
     for it in items:

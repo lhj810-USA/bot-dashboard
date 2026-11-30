@@ -437,7 +437,7 @@ with sync_playwright() as p:
 
     # Bottom overlap & >=48px target check at 390x844 and 360x740
     def check_overlap(page, label):
-        for rt in ["home", "wealth", "life", "world", "play", "jarvis", "all", "globe", "photos", "memory", "docs20", "mailstats20"]:
+        for rt in ["home", "wealth", "life", "world", "play", "jarvis", "all", "globe", "photos", "memory", "docs20", "mailstats20", "places22", "wrapped22"]:
             page.evaluate(f"location.hash={rt!r}"); page.wait_for_timeout(240)
             page.evaluate("window.scrollTo(0, document.body.scrollHeight)"); page.wait_for_timeout(120)
             r = page.evaluate("""()=>{
@@ -458,6 +458,49 @@ with sync_playwright() as p:
             chk(r["sw"] <= r["vw"] + 1, f"{label} {rt} no horiz overflow ({r['sw']}<={r['vw']})")
             chk(min(x["h"] for x in r["tabBtns"]) >= 48 and min(x["w"] for x in r["tabBtns"]) >= 48, f"{label} {rt} tab >=48px")
             chk(min(x["h"] for x in r["cmdBtns"]) >= 48, f"{label} {rt} cmd >=48px")
+
+    # ===== v22 위치 히스토리 · 월간 랩 · 지도 업그레이드 =====
+    nav("places22"); pg.wait_for_timeout(1500)
+    chk(pg.locator(".lhhero22").count()==1 and pg.locator(".top22 li").count()>=3, "v22 history hero + top places")
+    chk(pg.locator("#map22_hero.leaflet-container").count()==1, "v22 history hero map mounted")
+    chk(pg.locator(".ins22 .in22").count()>=3, "v22 location insights")
+    tap(pg.locator("[data-act='per22:90']")); pg.wait_for_timeout(500)
+    chk("on" in (pg.locator("[data-act='per22:90']").get_attribute("class") or ""), "v22 period 90d on")
+    tap(pg.locator("[data-act='per22:all']")); pg.wait_for_timeout(500)
+    n0=pg.locator(".tlm22").count(); tm=pg.locator("[data-act='tlmore22']")
+    if tm.count(): tap(tm); pg.wait_for_timeout(500); chk(pg.locator(".tlm22").count()>n0, "v22 timeline more")
+    chk(pg.locator("#tlfile22").count()==1 and pg.locator("[data-act='rec22']").count()==1, "v22 timeline import + record buttons")
+    r=pg.evaluate("""(()=>{const o=parseTimeline22({semanticSegments:[{startTime:'2026-11-01T10:00:00-05:00',endTime:'2026-11-01T11:30:00-05:00',visit:{topCandidate:{placeLocation:{latLng:'30.5°, -97.8°'},semanticType:'UNKNOWN'}}},{startTime:'2026-11-01T12:00:00-05:00',endTime:'2026-11-01T12:30:00-05:00',activity:{start:{latLng:'30.5°, -97.8°'},end:{latLng:'30.3°, -97.7°'},distanceMeters:25000}}]});const t=parseTimeline22({timelineObjects:[{placeVisit:{location:{latitudeE7:302672000,longitudeE7:-977431000,name:'Test'},duration:{startTimestamp:'2026-10-01T10:00:00Z',endTimestamp:'2026-10-01T11:00:00Z'}}}]});return [o.events.length,o.moves.length,o.events[0].dur,t.events.length,t.events[0].name]})()""")
+    chk(r[0]==1 and r[1]==1 and r[2]==90 and r[3]==1 and r[4]=="Test", f"v22 timeline parser {r}")
+    tap(pg.locator(".wrapc22")); pg.wait_for_timeout(800)
+    chk(H().startswith("wrapped22") and pg.locator(".wcard22").count()>=4, "v22 wrapped cards")
+    mb=pg.locator(".wrm22 .mpill20"); 
+    if mb.count()>1: tap(mb.nth(1)); pg.wait_for_timeout(600); chk(pg.locator(".wcard22").count()>=3 and "on" in (pg.locator(".wrm22 .mpill20").nth(1).get_attribute("class") or ""), "v22 wrapped month switch")
+    nav("globe"); pg.wait_for_timeout(1500)
+    tap(pg.locator("[data-act='maplayer:hist']")); pg.wait_for_timeout(1200)
+    chk("on" in (pg.locator("[data-act='maplayer:hist']").get_attribute("class") or ""), "v22 history layer on")
+    chk(pg.locator("#map20_main .dot22, #map20_main .cl22").count()>=3, "v22 clustered history markers")
+    tap(pg.locator("[data-act='mapheat22']")); pg.wait_for_timeout(600)
+    chk(pg.locator("#map20_main canvas.leaflet-heatmap-layer").count()==1, "v22 heatmap layer on")
+    tap(pg.locator("[data-act='mapheat22']")); pg.wait_for_timeout(400)
+    chk(pg.locator("#map20_main canvas.leaflet-heatmap-layer").count()==0, "v22 heatmap off")
+    tap(pg.locator("[data-act='mapplay22']")); pg.wait_for_timeout(1000)
+    chk(pg.locator("#playhud22:not([hidden])").count()==1, "v22 route playback hud")
+    tap(pg.locator("[data-act='mapplay22']")); pg.wait_for_timeout(300)
+    chk(pg.locator("#playhud22[hidden]").count()==1, "v22 playback stop")
+    lab0=pg.locator("#rnglab22").inner_text()
+    pg.evaluate("(()=>{const a=document.getElementById('rng22a');a.value=String(Math.max(0,+a.value-3));a.dispatchEvent(new Event('input'));a.dispatchEvent(new Event('change'))})()"); pg.wait_for_timeout(600)
+    chk(pg.locator("#rnglab22").inner_text()!=lab0, "v22 date range slider")
+    tap(pg.locator("[data-act='mapfit22']")); pg.wait_for_timeout(900)
+    mk=pg.locator("#map20_main .leaflet-marker-icon:has(.dot22)").first
+    if mk.count():
+        mk.tap(force=True); pg.wait_for_timeout(700); chk(pg.locator(".pop22 .pp22, .pop22").count()>=1, "v22 marker popup")
+    tap(pg.locator("[data-act='maplayer:all']")); pg.wait_for_timeout(500)
+    nav("home"); pg.wait_for_timeout(1200)
+    chk(pg.locator(".loc22 .lochip22").count()==1, "v22 home location tile")
+    tap(pg.locator(".loc22 .lochip22")); pg.wait_for_timeout(800)
+    chk(H()=="places22", "v22 home tile opens history")
+    chk(pg.evaluate("(document.getElementById('ver21')||{}).textContent")=="v22", "v22 version badge")
 
     check_overlap(pg, "390x844")
     c360 = b.new_context(viewport={"width": 360, "height": 740}, has_touch=True, is_mobile=True, reduced_motion="reduce")
