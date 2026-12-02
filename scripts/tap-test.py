@@ -437,7 +437,7 @@ with sync_playwright() as p:
 
     # Bottom overlap & >=48px target check at 390x844 and 360x740
     def check_overlap(page, label):
-        for rt in ["home", "wealth", "life", "world", "play", "jarvis", "all", "globe", "photos", "memory", "docs20", "mailstats20", "places22", "wrapped22"]:
+        for rt in ["home", "wealth", "life", "world", "play", "jarvis", "all", "globe", "photos", "memory", "docs20", "mailstats20", "places22", "wrapped22", "wx"]:
             page.evaluate(f"location.hash={rt!r}"); page.wait_for_timeout(240)
             page.evaluate("window.scrollTo(0, document.body.scrollHeight)"); page.wait_for_timeout(120)
             r = page.evaluate("""()=>{
@@ -500,7 +500,74 @@ with sync_playwright() as p:
     chk(pg.locator(".loc22 .lochip22").count()==1, "v22 home location tile")
     tap(pg.locator(".loc22 .lochip22")); pg.wait_for_timeout(800)
     chk(H()=="places22", "v22 home tile opens history")
-    chk(pg.evaluate("(document.getElementById('ver21')||{}).textContent")=="v22", "v22 version badge")
+    chk(pg.evaluate("(document.getElementById('ver21')||{}).textContent")=="v23", "v23 version badge")
+    # ---- v23: 날씨 화면 · 날씨 레이어 · 이동 vs 사진 · 실시간 기록 ----
+    try:
+        ctx.grant_permissions(["geolocation"]); ctx.set_geolocation({"latitude": 30.521, "longitude": -97.79, "accuracy": 35})
+    except Exception as e: print("geo perm:", e)
+    nav("wx"); pg.wait_for_timeout(500)
+    try: pg.wait_for_selector(".wxbig23", timeout=15000)
+    except Exception: pass
+    chk(pg.locator(".wxbig23").count()==1, "v23 current weather hero")
+    chk(pg.locator(".wxd23").count()==6, "v23 weather detail tiles")
+    chk(pg.locator(".wxh1").count()>=20, "v23 hourly strip")
+    chk(pg.locator(".wxdy23").count()==7, "v23 7-day forecast")
+    chk(pg.locator("[data-act^='wxk23:map23_wx|']").count()==8, "v23 weather layer chips")
+    for k in ["radar","sat","cloud","temp","precip","wind","bolt","aqi"]:
+        tap(pg.locator(f"[data-act='wxk23:map23_wx|{k}']")); pg.wait_for_timeout(300)
+        okk=False
+        for _ in range(30):
+            st=pg.evaluate("""(()=>{const m=_maps20.map23_wx,s=m&&m._wx23;if(!s)return null;const im=[...m.getPane('wx23').querySelectorAll('img')].filter(i=>i.complete&&i.naturalWidth>0).length;return [s.kind,im]})()""")
+            if st and st[0]==k and st[1]>0: okk=True; break
+            pg.wait_for_timeout(400)
+        chk(okk, f"v23 weather layer {k} renders: {st}")
+        chk("on" in (pg.locator(f"[data-act='wxk23:map23_wx|{k}']").get_attribute("class") or ""), f"v23 chip {k} active")
+    tap(pg.locator("[data-act='wxk23:map23_wx|radar']")); pg.wait_for_timeout(1500)
+    chk(pg.locator("#map23_wx_hud .wxlg23").count()==1, "v23 weather legend")
+    chk(pg.locator("#map23_wx_hud .wxop23 input").count()==1, "v23 opacity slider")
+    if pg.locator("#map23_wx_hud .wxpl23").count():
+        tap(pg.locator("#map23_wx_hud .wxpl23")); pg.wait_for_timeout(700)
+        chk(pg.evaluate("!!_maps20.map23_wx._wx23.timer"), "v23 radar play")
+        tap(pg.locator("#map23_wx_hud .wxpl23")); pg.wait_for_timeout(300)
+        chk(pg.evaluate("!_maps20.map23_wx._wx23.timer"), "v23 radar pause")
+    else: chk(False, "v23 radar timeline")
+    tap(pg.locator(".wxfsb23")); pg.wait_for_timeout(500)
+    chk(pg.locator(".wxmw23.fs23").count()==1, "v23 weather fullscreen")
+    tap(pg.locator(".wxfsb23")); pg.wait_for_timeout(400)
+    chk(pg.locator(".wxmw23.fs23").count()==0, "v23 fullscreen close")
+    tap(pg.locator("[data-act='wxhere23']")); pg.wait_for_timeout(2500)
+    chk("현재 위치" in pg.locator(".wxpill23").inner_text(), "v23 weather current location")
+    tap(pg.locator("[data-act='wxhome23']")); pg.wait_for_timeout(1200)
+    nav("globe"); pg.wait_for_timeout(1200)
+    tap(pg.locator("[data-act='maplayer:moves']")); pg.wait_for_timeout(2000)
+    chk(pg.locator("#mvhud23 .mvt23").count()==5, "v23 moves legend toggles")
+    chk(pg.evaluate("((_maps20.map20_main||{})._mvsum23||{}).trips>=1"), "v23 trip routes drawn")
+    chk(pg.locator("#map20_main .stop23").count()>=1 and pg.locator("#map20_main .arw23").count()>=1, "v23 numbered stops + arrows")
+    chk(pg.locator("#map20_main .cam23, #map20_main .cl23p").count()>=1, "v23 camera photo pins")
+    chk(pg.locator(".mvrng23 .rng22").count()==1 and pg.locator("#map20_wrap .rng22").count()==0, "v23 range slider moved below map")
+    tap(pg.locator("[data-act='mvt23:photo']")); pg.wait_for_timeout(600)
+    chk(pg.locator("#map20_main .cam23, #map20_main .cl23p").count()==0, "v23 photo toggle off")
+    tap(pg.locator("[data-act='mvt23:photo']")); pg.wait_for_timeout(600)
+    tap(pg.locator("[data-act='mvm23:day']")); pg.wait_for_timeout(900)
+    chk(pg.locator("#mvhud23 .mvday23").count()==1, "v23 day route mode")
+    tap(pg.locator("[data-act='mvm23:trip']")); pg.wait_for_timeout(600)
+    tap(pg.locator("[data-act='wxsheet23']").first); pg.wait_for_timeout(500)
+    chk(pg.locator(".wxsheet23.open").count()==1, "v23 map weather sheet opens")
+    tap(pg.locator("[data-act='wxk23:map20_main|temp']")); pg.wait_for_timeout(2500)
+    chk(pg.evaluate("((_maps20.map20_main||{})._wx23||{}).kind")=="temp" and pg.locator(".wxsheet23.open").count()==0, "v23 weather layer on main map")
+    tap(pg.locator("#map20_main_hud .wxx23")); pg.wait_for_timeout(500)
+    chk(pg.evaluate("!(_maps20.map20_main||{})._wx23"), "v23 weather layer off")
+    tap(pg.locator("[data-act='maplocate']").first); pg.wait_for_timeout(2500)
+    chk(pg.evaluate("!!(_maps20.map20_main||{})._me23"), "v23 my location with accuracy circle")
+    tap(pg.locator("[data-act='maplayer:all']")); pg.wait_for_timeout(500)
+    nav("places22"); pg.wait_for_timeout(1000)
+    chk(pg.locator(".live23c").count()==1 and pg.locator(".mvstrip23 .mvb23").count()==2, "v23 history live card + map buttons")
+    tap(pg.locator(".live23c [data-act='live23']")); pg.wait_for_timeout(1500)
+    chk(pg.evaluate("document.documentElement.classList.contains('live23')"), "v23 live tracking starts")
+    tap(pg.locator(".live23c [data-act='live23']")); pg.wait_for_timeout(800)
+    chk(not pg.evaluate("document.documentElement.classList.contains('live23')"), "v23 live tracking stops")
+    nav("wrapped22"); pg.wait_for_timeout(900)
+    chk(pg.locator("[data-act^='mvmonth23:']").count()==1, "v23 wrapped route-map button")
 
     check_overlap(pg, "390x844")
     c360 = b.new_context(viewport={"width": 360, "height": 740}, has_touch=True, is_mobile=True, reduced_motion="reduce")
