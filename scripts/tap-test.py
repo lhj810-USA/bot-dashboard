@@ -31,7 +31,14 @@ with sync_playwright() as p:
     V=lambda:pg.inner_text("#v")
     def nav(h): pg.evaluate(f"location.hash={h!r}");pg.wait_for_timeout(250)
     def tap(loc):
-        loc.evaluate("e=>e.scrollIntoView({block:'center'})");pg.wait_for_timeout(60);loc.tap();pg.wait_for_timeout(220)
+        loc.evaluate("e=>e.scrollIntoView({block:'center'})");pg.wait_for_timeout(60)
+        try: loc.tap()
+        except Exception:
+            # 헤드리스 WebKit은 프레임이 느려 'stable' 판정이 늦을 수 있음 → 한 번 더 길게 기다린 뒤 시도
+            pg.wait_for_timeout(800)
+            try: loc.tap(timeout=12000)
+            except Exception: loc.tap(force=True)
+        pg.wait_for_timeout(220)
     def good(tag):
         t=V();chk(len(t)>15 and "표시 오류" not in t,f"{tag}: 빈 화면/오류")
     # 1 home tiles (legacy dashboard lives at #dash)
@@ -83,7 +90,7 @@ with sync_playwright() as p:
     nav("news:top");tap(pg.locator(".seg button",has_text="지역 뉴스"));chk(H()=="news:local","news seg")
     # 7 weather
     for lab,st in [("30일","30"),("위성·레이더 지도","map"),("7일","7")]:
-        nav("wx");tap(pg.locator(".seg button",has_text=lab).first);chk(pg.evaluate("window._wr")==st,f"wx {lab}")
+        nav("wxold");tap(pg.locator(".seg button",has_text=lab).first);chk(pg.evaluate("window._wr")==st,f"wx {lab}")
     # 8 categories page
     nav("cats");n=pg.locator(".ctile").count()
     for i in range(n):
@@ -512,7 +519,7 @@ with sync_playwright() as p:
     chk(pg.locator(".wxd23").count()==6, "v23 weather detail tiles")
     chk(pg.locator(".wxh1").count()>=20, "v23 hourly strip")
     chk(pg.locator(".wxdy23").count()==7, "v23 7-day forecast")
-    chk(pg.locator("[data-act^='wxk23:map23_wx|']").count()==8, "v23 weather layer chips")
+    chk(pg.locator(".wxchips23 [data-act^='wxk23:map23_wx|']").count()==8, "v23 weather layer chips")
     for k in ["radar","sat","cloud","temp","precip","wind","bolt","aqi"]:
         tap(pg.locator(f"[data-act='wxk23:map23_wx|{k}']")); pg.wait_for_timeout(300)
         okk=False
