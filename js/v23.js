@@ -544,7 +544,7 @@ function drawMoves23(map, elId) {
       const pick = [];
       labs.filter(x => x.far > 80).sort((a, b) => b.far - a.far).forEach(x => { if (pick.length < 3 && pick.every(y => hav22(x.lat, x.lon, y.lat, y.lon) > 150)) pick.push(x); });
       const midLon = pick.concat([{ lon: home.lon }]).reduce((a, x) => a + x.lon, 0) / (pick.length + 1);
-      pick.forEach((x, i) => L.marker([x.lat, x.lon], { icon: flagIcon23(x.txt, i ? "end zl" : "end"), interactive: false, zIndexOffset: -200 }).addTo(G));
+      pick.forEach((x, i) => L.marker([x.lat, x.lon], { icon: flagIcon23(x.txt, i ? "end zl" : "end"), interactive: false, zIndexOffset: 450 }).addTo(G));
       if (!map._zl23) { map._zl23 = 1; const zl = () => map.getContainer().classList.toggle("zl23on", map.getZoom() >= 6.5); map.on("zoomend", zl); setTimeout(zl, 50); }
     }
     sum.title = trips.length ? `여행 ${trips.length}회 · 약 ${fmtKm22(sum.km)}km 추정` : "이 기간엔 생활권(25km) 밖 여행이 없어요";
