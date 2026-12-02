@@ -120,3 +120,16 @@ html.wxfs23 .dock,html.wxfs23 #dock,html.wxfs23 .cmd19,html.wxfs23 .chatbar21{vi
 .dot22.ph{border-radius:7px;background:#FB7185 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233b0712' stroke-width='2.4'%3E%3Cpath d='M4 8h3l1.6-2.2h6.8L17 8h3v11H4z'/%3E%3Ccircle cx='12' cy='13.2' r='3.4'/%3E%3C/svg%3E") center/70% no-repeat;border:2px solid #fff;width:22px!important;height:22px!important}
 @media (min-width:900px){.wxdet23{grid-template-columns:repeat(6,1fr)}.wxmap23{height:440px}.wxchips23{grid-template-columns:repeat(8,1fr)}}
 @media (prefers-reduced-motion:reduce){.me23 i,.wxlive23::before,.live23c.on .lvdot23,.wxsk23 i{animation:none}.wxsheet23{transition:none}}
+/* v23 이동 모드 다듬기 */
+.mapwrap21.mv23 .mapbox21{height:min(62vh,520px)!important}
+.mvrng23 .rng22{position:relative;left:auto;right:auto;bottom:auto;margin-top:10px;background:rgba(255,255,255,.03);backdrop-filter:none;-webkit-backdrop-filter:none}
+.mapwrap21.mv23 .leaflet-tile-pane{opacity:1}
+.mapwrap21.mv23 .cnt21{max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flag23.start{padding:4px 9px 4px 4px}
+.flag23{left:50%;bottom:8px;transform:translateX(-50%);font-size:10.5px;padding:3px 9px 3px 3px}
+.flag23 i{width:18px;height:18px}
+.flag23.start{bottom:auto;top:8px}
+.mvn23{display:block;line-height:1.5}.mvn23 .sw23{display:inline-block;vertical-align:middle;margin-right:6px}
+.flag23.end{bottom:26px}
+.flag23.end{left:18px;bottom:auto;top:-12px;transform:none}
+.flag23.zl{display:none}.zl23on .flag23.zl{display:inline-flex}

@@ -522,6 +522,7 @@ function drawMoves23(map, elId) {
   const leg = (a, b, col, w, bend) => { const c = curve23(map, a, b, bend); L.polyline(c.pts, { color: col, weight: w + 6, opacity: .14, interactive: false, lineCap: "round" }).addTo(G); L.polyline(c.pts, { color: col, weight: w, opacity: .95, interactive: false, lineCap: "round", lineJoin: "round" }).addTo(G); arrow23(c.mid, c.ang, col).addTo(G); return hav22(a[0], a[1], b[0], b[1]); };
   if (_mvm23 === "trip") {
     const trips = trips22(nonP.filter(e => e.cc === lastCC)).slice().reverse();     // 오래된 것부터
+    const labs = [];
     sum.trips = trips.length;
     trips.forEach((t, ti) => {
       const days = nonP.filter(e => e.d >= t.start && e.d <= t.end && e.cc === lastCC && hav22(e.lat, e.lon, home.lat, home.lon) > 25);
@@ -533,9 +534,16 @@ function drawMoves23(map, elId) {
       const col = mvCol23(tf(t.start));
       if (_mvt23.stops) st.forEach((e, i) => L.marker([e.lat, e.lon], { icon: stopIcon23(i + 1, col), zIndexOffset: 300 }).bindPopup(stopPop23(e, `${esc(t.dest)} 여행 · ${i + 1}번째 정류장`), { className: "pop21 pop22", maxWidth: 260 }).addTo(G));
       const fx = st.reduce((a, b) => hav22(b.lat, b.lon, home.lat, home.lon) > hav22(a.lat, a.lon, home.lat, home.lon) ? b : a);
-      if (_mvt23.track && ti >= trips.length - 6) L.marker([fx.lat, fx.lon], { icon: flagIcon23(`${t.dest} · ${dLab22(t.start)} · ${t.days}일 · ~${Math.round(km)}km`, "end"), interactive: false, zIndexOffset: 400 }).addTo(G);
+      labs.push({ lat: fx.lat, lon: fx.lon, far: hav22(fx.lat, fx.lon, home.lat, home.lon), txt: `${t.dest} · ${+t.start.slice(5, 7)}/${+t.start.slice(8, 10)} · ~${fmtKm22(km)}km` });
       st.forEach(e => pts.push([e.lat, e.lon]));
     });
+    if (_mvt23.track) {                     // 라벨 겹침 방지: 멀리 간 곳부터, 서로 150km 이상 떨어진 곳만 최대 3개
+      const pick = [];
+      labs.filter(x => x.far > 80).sort((a, b) => b.far - a.far).forEach(x => { if (pick.length < 3 && pick.every(y => hav22(x.lat, x.lon, y.lat, y.lon) > 150)) pick.push(x); });
+      const midLon = pick.concat([{ lon: home.lon }]).reduce((a, x) => a + x.lon, 0) / (pick.length + 1);
+      pick.forEach((x, i) => L.marker([x.lat, x.lon], { icon: flagIcon23(x.txt, i ? "end zl" : "end"), interactive: false, zIndexOffset: -200 }).addTo(G));
+      if (!map._zl23) { map._zl23 = 1; const zl = () => map.getContainer().classList.toggle("zl23on", map.getZoom() >= 6.5); map.on("zoomend", zl); setTimeout(zl, 50); }
+    }
     sum.title = trips.length ? `여행 ${trips.length}회 · 약 ${fmtKm22(sum.km)}km 추정` : "이 기간엔 생활권(25km) 밖 여행이 없어요";
   } else {
     const days = mvDays23(nonP.concat(evs.filter(e => e.src === "live")));
@@ -551,7 +559,7 @@ function drawMoves23(map, elId) {
     } else sum.title = "이 기간엔 하루 경로로 그릴 기록이 부족해요";
     map._mvdays23 = days.map(x => x.d);
   }
-  L.marker([home.lat, home.lon], { icon: flagIcon23(lastCC === "KR" ? "출발 · 용인 생활권" : "출발 · 집(시더파크)", "start"), interactive: false, zIndexOffset: 500 }).addTo(G);
+  L.marker([home.lat, home.lon], { icon: flagIcon23("집", "start"), interactive: false, zIndexOffset: 500 }).addTo(G);
   pts.push([home.lat, home.lon]);
   // 사진: 카메라 핀 + 시간순 점선 트레일
   if (_mvt23.photo) photos.forEach(e => { map._pcl23.addLayer(L.marker([e.lat, e.lon], { icon: camIcon23(), title: e.name, zIndexOffset: 600 }).bindPopup(() => popHtml22({ kind: "photo", e }), { className: "pop21 pop22", maxWidth: 280, minWidth: 220 })); pts.push([e.lat, e.lon]); });
@@ -616,7 +624,13 @@ renderMapView20 = function () {
     h = h.replace('<div class="playhud22"', `<div class="wxhud23 main" id="map20_main_hud" data-mid="map20_main" hidden></div>
       <div class="wxsheet23" id="wxsheet23"><div class="wxsh23"><b>${ic21("layers", 15)} 날씨 레이어</b><span class="mut">탭하면 지도 위에 겹쳐 보여요</span><button class="pill" data-act="wxsheet23">닫기</button></div>${wxChips23("map20_main", _wxK23.map20_main)}</div>
       <div class="playhud22"`);
-    if (mv) h = h.replace('<div class="maplg22">', `<div class="mvhud23" id="mvhud23"></div><div class="maplg22" hidden>`);
+    if (mv) {
+      const a = h.indexOf('<div class="rng22" id="rng22">'), z = a >= 0 ? h.indexOf("</div></div>", h.indexOf('class="rngs22"', a)) : -1;
+      let rng = "";
+      if (a >= 0 && z > a) { rng = h.slice(a, z + 12); h = h.slice(0, a) + h.slice(z + 12); }
+      h = h.replace('id="map20_wrap" class="map20-wrap mapwrap21', 'id="map20_wrap" class="map20-wrap mapwrap21 mv23');
+      h = h.replace('<div class="maplg22">', `<div class="mvhud23" id="mvhud23"></div>${rng ? `<div class="mvrng23">${rng}</div>` : ""}<div class="maplg22" hidden>`);
+    }
     h = h.replace('<div class="qstrip19">', `${liveCard23()}<div class="qstrip19"><button class="qpill19" data-go="wx"><span>날씨</span><b>레이더 · 위성 · 7일 →</b></button>`);
   } catch (e) {}
   return h;
@@ -650,3 +664,10 @@ V.home = function () { liveResume23(); return _vhome22_v23.apply(this, arguments
 try { TITLE.wxold = "지난 30일 날씨"; } catch (e) {}
 if (typeof palItems === "function") { const _p23 = palItems; palItems = function () { const it = _p23(); it.unshift({ l: "날씨 · 레이더 · 위성 지도", s: "wx", go: "wx" }, { l: "이동 경로 vs 사진 지도", s: "moves", go: "globe" }); return it; }; }
 try { verBadge21(); } catch (e) {}
+
+const _mapfit22_v23 = ACT.mapfit22;
+ACT.mapfit22 = function () {
+  const m = _maps20.map20_main;
+  if (m && m._mvDraw23 && m._pts22 && m._pts22.length) { try { m.fitBounds(L.latLngBounds(m._pts22), { paddingTopLeft: [70, 96], paddingBottomRight: [80, 40], maxZoom: _mvm23 === "day" ? 13 : 11, animate: !RM21() }); } catch (e) {} return; }
+  return _mapfit22_v23.apply(this, arguments);
+};
