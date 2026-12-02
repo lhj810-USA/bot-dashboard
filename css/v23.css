@@ -66,7 +66,7 @@ html.wxfs23 .dock,html.wxfs23 #dock,html.wxfs23 .cmd19,html.wxfs23 .chatbar21{vi
 .wxrg23{display:block;font-style:normal;font-size:10.5px;color:#cbd5e1;margin-top:3px}
 .wxsrc23{margin:3px 0 0;font-size:9.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seg23{display:inline-flex;padding:2px;border-radius:999px;background:rgba(255,255,255,.07)}
-.seg23 button{min-height:30px;padding:0 11px;border:0;border-radius:999px;background:none;color:var(--sub);font:inherit;font-size:11.5px;cursor:pointer}.seg23 button.on{background:#F8FAFC;color:#0b0d12;font-weight:650}
+.seg23 button{white-space:nowrap;min-height:30px;padding:0 11px;border:0;border-radius:999px;background:none;color:var(--sub);font:inherit;font-size:11.5px;cursor:pointer}.seg23 button.on{background:#F8FAFC;color:#0b0d12;font-weight:650}
 .leaflet-wx23-pane.wxk-sat{mix-blend-mode:screen}
 .wxgrid23{image-rendering:auto;filter:saturate(1.15)}
 .wxvw23{background:none!important;border:0!important}
@@ -78,14 +78,13 @@ html.wxfs23 .dock,html.wxfs23 #dock,html.wxfs23 .cmd19,html.wxfs23 .chatbar21{vi
 /* 메인 지도 날씨 시트 */
 .mapwrap21 .wxhud23.main{bottom:44px;right:58px}
 .mapwrap21.wx23on .rng22{display:none}
-.wxsheet23{position:absolute;left:0;right:0;bottom:0;z-index:700;transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.9,.25,1);border-radius:22px 22px 0 0;background:rgba(10,12,18,.96);border-top:1px solid rgba(255,255,255,.12);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 -12px 40px rgba(0,0,0,.5)}
-.wxsheet23.open{transform:none}
+.wxsheet23{position:absolute;left:0;right:0;bottom:0;z-index:700;transform:translateY(105%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.9,.25,1),visibility 0s .32s;border-radius:22px 22px 0 0;background:rgba(10,12,18,.97);border-top:1px solid rgba(255,255,255,.12);box-shadow:0 -12px 40px rgba(0,0,0,.5)}
+.wxsheet23.open{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.2,.9,.25,1)}
 .wxsh23{display:flex;align-items:center;gap:8px;padding:12px 14px 0}.wxsh23 b{display:inline-flex;align-items:center;gap:6px;font-size:14px}.wxsh23 .mut{font-size:11px;flex:1}.wxsh23 .pill{min-height:36px}
 .wxsheet23 .wxchips23{background:none}
 .wxbtn23.on22{color:#0b0d12!important;background:linear-gradient(135deg,#7DD3FC,#A78BFA)!important}
 /* 이동 vs 사진 */
 .arw23{display:block;width:16px;height:16px}
-.arw23::before{content:"";position:absolute;left:3px;top:3px;width:0;height:0;border-left:10px solid var(--c);border-top:5px solid transparent;border-bottom:5px solid transparent;filter:drop-shadow(0 0 3px rgba(0,0,0,.8))}
 .stop23{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#0b0d12;border:2.5px solid var(--c);color:#fff;font:700 10.5px/1 var(--num);box-shadow:0 0 12px color-mix(in srgb,var(--c) 60%,transparent)}
 .cam23{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:linear-gradient(145deg,#FDA4AF,#FB7185);color:#3b0712;border:2px solid #fff;box-shadow:0 3px 12px rgba(251,113,133,.55);transform:rotate(-4deg)}
 .cl23p{display:flex;align-items:center;justify-content:center;gap:3px;width:36px;height:36px;border-radius:12px;background:linear-gradient(145deg,#FDA4AF,#E11D48);color:#fff;border:2px solid #fff;box-shadow:0 4px 16px rgba(225,29,72,.5);font:700 12px var(--num)}

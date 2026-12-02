@@ -187,10 +187,10 @@ async function wxSet23(map, kind, hudEl) {
     return;
   }
   if (kind === "sat") {
-    const lay = _satm23 === "vis" ? "global_visible_imagery_mosaic" : "global_longwave_imagery_mosaic";
+    const us = inUS23(map.getCenter()), lay = us ? (_satm23 === "vis" ? "goes_visible_imagery" : "goes_longwave_imagery") : (_satm23 === "vis" ? "global_visible_imagery_mosaic" : "global_longwave_imagery_mosaic");
     s.fb = () => { s.layers.forEach(l => map.removeLayer(l)); s.layers = []; wxTile23(map, `https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/${_satm23 === "vis" ? "goes-east-vis-1km-900913" : "goes-east-ir-4km-900913"}/{z}/{x}/{y}.png`, { maxNativeZoom: 9 }); s.src = "NOAA GOES-East (Iowa State Mesonet)"; wxShow23(map, 0); wxHud23(map, s.hud); };
     wxTile23(map, "https://nowcoast.noaa.gov/geoserver/satellite/wms", { wms: { layers: lay } });
-    s.src = `NOAA nowCOAST 전 지구 위성 합성 · ${_satm23 === "vis" ? "가시광(낮에만 밝음)" : "적외선(밤낮 구름)"}`;
+    s.src = `NOAA nowCOAST ${us ? "GOES" : "전 지구 위성 합성"} · ${_satm23 === "vis" ? "가시광(낮에만 밝음)" : "적외선(밤낮 구름)"}`;
     wxShow23(map, 0); wxHud23(map, s.hud); return;
   }
   if (kind === "bolt") {
@@ -506,7 +506,7 @@ function order23(base, list) {          // 시간 → 없으면 가까운 순서
 }
 function uniqStops23(evs) { const seen = {}, out = []; evs.forEach(e => { const k = placeKey22(e); if (seen[k]) { seen[k].n++; return; } seen[k] = Object.assign({ n: 1 }, e); out.push(seen[k]); }); return out; }
 function mvDays23(evs) { const by = {}; evs.filter(e => e.src !== "photo").forEach(e => (by[e.d] = by[e.d] || []).push(e)); return Object.keys(by).sort().filter(d => uniqStops23(by[d]).length >= 2).map(d => ({ d, ev: by[d] })); }
-function arrow23(ll, ang, col) { return L.marker(ll, { interactive: false, keyboard: false, icon: L.divIcon({ className: "dot22w", iconSize: [16, 16], iconAnchor: [8, 8], html: `<span class="arw23" style="--c:${col};transform:rotate(${ang}deg)"></span>` }) }); }
+function arrow23(ll, ang, col) { return L.marker(ll, { interactive: false, keyboard: false, icon: L.divIcon({ className: "dot22w", iconSize: [16, 16], iconAnchor: [8, 8], html: `<svg class="arw23" viewBox="0 0 16 16" style="transform:rotate(${ang}deg)"><path d="M3 3.2 13.5 8 3 12.8 5.6 8z" fill="${col}" stroke="#05070b" stroke-width="1.4" stroke-linejoin="round"/></svg>` }) }); }
 function stopIcon23(n, col) { return L.divIcon({ className: "dot22w", iconSize: [22, 22], iconAnchor: [11, 11], popupAnchor: [0, -11], html: `<span class="stop23" style="--c:${col}">${n}</span>` }); }
 function camIcon23() { return L.divIcon({ className: "dot22w", iconSize: [28, 28], iconAnchor: [14, 14], popupAnchor: [0, -14], html: `<span class="cam23">${ic21("cam", 15)}</span>` }); }
 function flagIcon23(txt, kind) { return L.divIcon({ className: "dot22w flagw23", iconSize: [10, 10], iconAnchor: [5, 5], html: `<span class="flag23 ${kind}"><i>${ic21("flag", 12)}</i>${esc(txt)}</span>` }); }
