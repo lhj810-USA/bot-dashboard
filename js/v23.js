@@ -142,6 +142,7 @@ function wxClear23(map) {
 let _wxOp23 = (() => { try { return +localStorage.jv_wxop23 || .78; } catch (e) { return .78; } })();
 let _satm23 = "ir";
 function wxTile23(map, url, o) {
+  if (!map._mapPane || !map._wx23) return null;
   const s = map._wx23, lyr = (o && o.wms) ? L.tileLayer.wms(url, Object.assign({ format: "image/png", transparent: true, version: "1.3.0", pane: "wx23", opacity: 0, crossOrigin: true, maxZoom: 19 }, o.wms))
     : L.tileLayer(url, Object.assign({ pane: "wx23", opacity: 0, crossOrigin: true, maxZoom: 19, keepBuffer: 1 }, o || {}));
   lyr.on("tileload", () => { s.ok = (s.ok || 0) + 1; }); lyr.on("tileerror", () => { s.err = (s.err || 0) + 1; if (s.err > 8 && !s.ok && s.fb && !s.fbUsed) { s.fbUsed = 1; s.fb(); } });
@@ -160,6 +161,7 @@ function wxShow23(map, i) {
 async function wxSet23(map, kind, hudEl) {
   wxClear23(map); if (!kind) { wxHud23(map, hudEl); return; }
   wxPane23(map);
+  if (!map._unl23) { map._unl23 = 1; map.once("unload", () => { const o = map._wx23; if (o) { clearInterval(o.timer); clearTimeout(o.mt); } map._wx23 = null; }); }   // 지도가 제거되면 비동기 그리기·재생 타이머 중단
   const s = map._wx23 = { kind, layers: [], idx: 0, hud: hudEl || null, times: null, src: "" };
   const pn = map.getPane("wx23"); pn.className = "leaflet-pane leaflet-wx23-pane wxk-" + kind + (kind === "sat" ? " sat-" + _satm23 : "");
   if (kind === "radar") {
@@ -225,7 +227,7 @@ async function wxGrid23(map, s) {
     vals = { at: Date.now(), v: d.map(pick), dir: d.map(x => (x.current || {}).wind_direction_10m) };
     _gc23[key] = vals;
   }
-  if (map._wx23 !== s) return;
+  if (map._wx23 !== s || !map._mapPane) return;
   // 쌍선형 보간으로 부드러운 색 면
   const sc = 8, W = (nx - 1) * sc + 1, Hh = (ny - 1) * sc + 1, cv = document.createElement("canvas"); cv.width = W; cv.height = Hh;
   const cx = cv.getContext("2d"), img = cx.createImageData(W, Hh), V = (i, j) => { const x = vals.v[j * nx + i]; return x == null ? NaN : +x; };
@@ -463,7 +465,7 @@ try { const lb = $("lockBtn"); if (lb) lb.addEventListener("click", () => liveSt
 
 /* 내 위치 버튼: 권한 요청 → 정확도 원과 함께 가운데로 */
 function paintMe23(map, f, center) {
-  if (!map || !f) return;
+  if (!map || !f || !map._mapPane) return;   // 이미 제거된 지도면 무시
   try { if (map._me23) map.removeLayer(map._me23); } catch (e) {}
   const g = L.layerGroup([
     L.circle([f.lat, f.lon], { radius: Math.max(8, f.acc || 30), color: "#38BDF8", weight: 1, opacity: .6, fillColor: "#38BDF8", fillOpacity: .12, interactive: false }),
@@ -512,6 +514,7 @@ function camIcon23() { return L.divIcon({ className: "dot22w", iconSize: [28, 28
 function flagIcon23(txt, kind) { return L.divIcon({ className: "dot22w flagw23", iconSize: [10, 10], iconAnchor: [5, 5], html: `<span class="flag23 ${kind}"><i>${ic21("flag", 12)}</i>${esc(txt)}</span>` }); }
 function stopPop23(e, extra) { return `<div class="pp22"><b>${esc(e.name || "방문")}</b><em>${esc(dLab22(e.d))}${e.t && e.t.length > 10 ? " " + esc(e.t.slice(11, 16)) : ""}${e.city ? " · " + esc(e.city) : ""}</em><div class="pprow22">${catChip22(e.cat || "visit")}<span class="src22">${esc(SRCLAB22[e.src] || e.src)}${e.est ? " · 위치 추정" : ""}</span></div>${extra ? `<p class="mut">${extra}</p>` : ""}</div>`; }
 function drawMoves23(map, elId) {
+  if (!map || !map._mapPane) return;
   if (map._mvg23) map._mvg23.clearLayers(); else map._mvg23 = L.layerGroup().addTo(map);
   if (map._pcl23) map._pcl23.clearLayers(); else map._pcl23 = (L.markerClusterGroup ? L.markerClusterGroup({ showCoverageOnHover: false, maxClusterRadius: 36, spiderfyOnMaxZoom: true,
     iconCreateFunction: c => { const n = c.getChildCount(); return L.divIcon({ className: "cl22w", iconSize: [36, 36], html: `<span class="cl23p">${ic21("cam", 13)}<b>${n}</b></span>` }); } }) : L.layerGroup()).addTo(map);
