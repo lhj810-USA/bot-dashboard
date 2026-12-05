@@ -52,7 +52,7 @@ chart24 = function (svcs, W) {
   const gp = gap25(bot && bot.used, allow25(W, keys.indexOf(W.today), true));
   keys.forEach((k, i) => {
     const today = k === W.today, fut = k > W.today, L = dlab24(k), cx = x(i);
-    if (today) g += `<rect x="${pl + cw * i + 1}" y="${pt - 8}" width="${cw - 2}" height="${h - pt - pb + 8}" rx="9" class="td24"/>`;
+    if (today) g += `<line x1="${x(i)}" x2="${x(i)}" y1="${pt}" y2="${h - pb}" class="tn25"/>`;
     (grokOn ? svcs : [bot]).forEach((s, j) => {
       if (!s) return;
       const v = s.days[k], bx = cx - ((grokOn ? 2 : 1) * bw) / 2 + j * bw + 1;

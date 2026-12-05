@@ -29,3 +29,5 @@ html.v25{--al25:#CBD5E1}
 .lg25{justify-content:flex-start}
 .lg25>span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .ch25 .td24{fill:rgba(125,211,252,.05);stroke:none}
+.tn25{stroke:rgba(125,211,252,.28);stroke-width:1;stroke-dasharray:2 3}
+.gap25 span{word-break:keep-all}
