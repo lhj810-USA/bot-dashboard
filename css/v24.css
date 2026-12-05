@@ -50,3 +50,4 @@ html.v24{--u0:#7DD3FC;--u0b:#A78BFA;--u1:#F0ABFC;--u1b:#FB7185;--uok:#4ADE80;--u
 .gb24{display:flex;gap:8px;flex-wrap:wrap}.gb24 .pill,.gm24>.pill{min-height:44px;display:inline-flex;align-items:center;gap:6px;align-self:flex-start}
 @media (min-width:720px){.sv24w{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:no-preference){.bar24 i,.hb24 i{animation:grow24 .9s cubic-bezier(.2,.8,.2,1) both}@keyframes grow24{from{transform:scaleX(0);transform-origin:left}to{transform:scaleX(1);transform-origin:left}}}
+.gf24 input::-webkit-outer-spin-button,.gf24 input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.gf24 input[type=number]{-moz-appearance:textfield;appearance:textfield}

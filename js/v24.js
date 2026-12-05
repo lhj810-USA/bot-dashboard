@@ -125,8 +125,8 @@ function svc24(s, i) {
   return `<article class="sv24 s${i}${tone24(u)}"><div class="svh24"><b>${esc(s.name)}</b>${tag}<span class="mut">${esc(s.sub)}</span></div>
     <div class="svn24"><strong>${pct24(u, 1)}</strong><span>사용 · 남은 한도 <b>${pct24(rem, 1)}</b></span></div>
     <div class="bar24" role="progressbar" aria-valuenow="${u}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(s.name)} 주간 한도 사용률"><i style="width:${Math.min(100, u)}%"></i>${p && p.proj != null ? `<em style="left:${Math.min(100, p.proj)}%" title="리셋 전 예상"></em>` : ""}<u style="left:${(s.W.elapsed * 100).toFixed(1)}%" title="주간 경과"></u></div>
-    <div class="svf24"><span>주간 경과 ${pct24(s.W.elapsed * 100)}</span><span>${p && p.proj != null ? `이 속도면 리셋 전 <b class="${p.proj > 100 ? "hot" : ""}">${pct24(p.proj)}</b> 추정${p.early ? " · 주 초반이라 오차 큼" : ""}` : "페이스 계산엔 기록이 더 필요해요"}</span></div>
-    ${p && p.proj != null && p.proj > 100 ? `<p class="wn24">${ic21("alert", 13)} 이 속도면 리셋 전에 한도에 닿을 수 있어요 · 하루 ${pct24(rem / Math.max(.25, (s.W.reset - Date.now()) / 864e5), 1)} 이하로 쓰면 안전 (추정)</p>` : ""}
+    <div class="svf24"><span>주간 경과 ${pct24(s.W.elapsed * 100)}</span><span>${p && p.proj != null ? `이 속도면 리셋 전 <b class="${p.proj > 100 && !p.early ? "hot" : ""}">${pct24(p.proj)}</b> 추정${p.early ? " · 주 초반이라 오차 큼" : ""}` : "페이스 계산엔 기록이 더 필요해요"}</span></div>
+    ${p && p.proj != null && p.proj > 100 && !p.early ? `<p class="wn24">${ic21("alert", 13)} 이 속도면 리셋 전에 한도에 닿을 수 있어요 · 하루 ${pct24(rem / Math.max(.25, (s.W.reset - Date.now()) / 864e5), 1)} 이하로 쓰면 안전 (추정)</p>` : ""}
     <p class="src24">${s.auto ? `출처: 계정 사용량 보고서 · ${s.ts ? esc(new Date(s.ts).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" })) + " 기준" : ""}` : `혁진님이 직접 입력 · ${s.ts ? esc(new Date(s.ts).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" })) : ""}`}</p></article>`;
 }
 
