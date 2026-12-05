@@ -24,3 +24,8 @@ html.v25{--al25:#CBD5E1}
 .tb25 th.al,.tb25 td.al{color:#CBD5E1}.tb25 td.gp{font-weight:650;white-space:nowrap}.tb25 td.gp.und{color:#86EFAC}.tb25 td.gp.ovr{color:#FDE68A}
 .uc24 .sh21{align-items:flex-start}
 @media (prefers-reduced-motion:reduce){.ch25 path,.ch25 polygon{transition:none}}
+.uc24 .sh21{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+.uc24 .sh21 .ey{margin:0;white-space:normal;line-height:1.35}
+.lg25{justify-content:flex-start}
+.lg25>span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.ch25 .td24{fill:rgba(125,211,252,.05);stroke:none}

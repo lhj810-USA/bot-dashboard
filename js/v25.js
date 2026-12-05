@@ -59,7 +59,7 @@ chart24 = function (svcs, W) {
       if (v == null) { if (!fut) g += `<rect x="${bx}" y="${h - pb - 2}" width="${Math.max(2, bw - 2)}" height="2" rx="1" class="b24 nil"/>`; return; }
       const hh = Math.max(v > 0 ? 3 : 2, (h - pt - pb) * Math.min(100, v) / 100);
       g += `<rect x="${bx}" y="${h - pb - hh}" width="${Math.max(2, bw - 2)}" height="${hh}" rx="${Math.min(4, (bw - 2) / 2)}" class="b24 s${j}"><title>${esc(s.name)} 하루 ${pct24(v, 1)}</title></rect>`;
-      if (v > 0) g += `<text x="${bx + (bw - 2) / 2}" y="${h - pb - hh - 4}" class="v24 s${j}">${pct24(v, v < 10)}</text>`;
+      if (v > 0) g += `<text x="${bx + (bw - 2) / 2}" y="${h - pb - hh - 4}" class="v24 s${j}">${pct24(v, 1)}</text>`;
     });
     g += `<text x="${cx}" y="${h - pb + 15}" class="dl24${today ? " on" : ""}">${L.dow}</text><text x="${cx}" y="${h - pb + 28}" class="dm24">${L.md}</text>`;
   });
@@ -97,21 +97,12 @@ chart24 = function (svcs, W) {
       uG.forEach((p, i) => g += `<circle class="cu25d s1${keys.filter(k => k <= W.today)[i] === W.today ? " on" : ""}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.4"/>`);
     }
   }
-  // 오늘 대비 라벨: 점 오른쪽, 차트 상단과 안 겹치게
-  if (gp && keys.indexOf(W.today) >= 0) {
-    const i = keys.indexOf(W.today), cx = x(i), uy = uBot[uBot.length - 1] ? uBot[uBot.length - 1][1] : y(bot.used || 0);
-    const ay = y(allow25(W, i, true));
-    const mid = (uy + ay) / 2;
-    let ly = Math.min(Math.max(pt + 11, mid), h - pb - 16), lx = cx + 10, anchor = "start";
-    if (lx > w - pr - 70) { lx = cx - 10; anchor = "end"; }
-    g += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" class="gap25t ${gp.und ? "und" : "ovr"}" text-anchor="${anchor}">${esc(gp.lab)}</text>`;
-  }
   return `<svg class="ch24 ch25" viewBox="0 0 ${w} ${h}" role="img" aria-label="하루 사용량과 누적 사용량·누적 한도 차트">${g}</svg>`;
 };
 
 function legend25(g) {
   const grokOn = hasDays25(g);
-  return `<span class="lg24 lg25"><i class="s0"></i>그록봇 하루${grokOn ? ` <i class="s1"></i>그록 하루` : ""} <i class="cu"></i>누적 사용량 <i class="al"></i>누적 한도(균등 페이스)</span>`;
+  return `<span class="lg24 lg25"><span><i class="s0"></i>그록봇 하루</span>${grokOn ? `<span><i class="s1"></i>그록 하루</span>` : ""}<span><i class="cu"></i>누적 사용량</span><span><i class="al"></i>누적 한도(균등 페이스)</span></span>`;
 }
 function chip25(b, W) {
   const i = W.keys.indexOf(W.today), al = allow25(W, i, true), gp = gap25(b.used, al);
@@ -141,8 +132,9 @@ V.usage24 = function () {
   const b = bot24(), g = grok24(); if (!b) return h0;
   const W = b.W;
   return h0
-    .replace("일별 사용량 · 주간 한도 대비 %", "하루 사용량 · 누적 사용량 · 누적 한도")
-    .replace(/<span class="lg24">[\s\S]*?<\/span>/, legend25(g) + chip25(b, W))
+    .replace("일별 사용량 · 주간 한도 대비 %", "하루 · 누적 사용 · 누적 한도")
+    .replace(/<span class="lg24">[\s\S]*?<\/span>/, legend25(g))
+    .replace('<svg class="ch24 ch25"', chip25(b, W) + '<svg class="ch24 ch25"')
     .replace(/<table class="tb24">[\s\S]*?<\/table>/, table25(b, g, W))
     .replace("그록봇 일별 % = 보고서의 그날 비중 × 이번 주 사용률(자동).", "막대는 그날 사용량, 실선은 누적 사용량, 점선·회색 선은 균등 페이스 누적 한도(시간 비례, 리셋 때 100%. 첫날·마지막날은 부분 요일). 그록봇 일별 % = 보고서의 그날 비중 × 이번 주 사용률(자동).");
 };
