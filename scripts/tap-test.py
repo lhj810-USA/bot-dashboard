@@ -507,7 +507,7 @@ with sync_playwright() as p:
     chk(pg.locator(".loc22 .lochip22").count()==1, "v22 home location tile")
     tap(pg.locator(".loc22 .lochip22")); pg.wait_for_timeout(800)
     chk(H()=="places22", "v22 home tile opens history")
-    chk(pg.evaluate("(document.getElementById('ver21')||{}).textContent")=="v24", "v24 version badge")
+    chk(pg.evaluate("(document.getElementById('ver21')||{}).textContent")=="v25", "v25 version badge")
     # ---- v23: 날씨 화면 · 날씨 레이어 · 이동 vs 사진 · 실시간 기록 ----
     try:
         ctx.grant_permissions(["geolocation"]); ctx.set_geolocation({"latitude": 30.521, "longitude": -97.79, "accuracy": 35})
@@ -585,6 +585,12 @@ with sync_playwright() as p:
     chk(pg.locator(".sv24").count()==2, "v24 two service cards")
     chk(pg.locator(".sv24.s0 .bar24 i").count()==1 and pg.locator(".sv24.s0 .tg24.auto").count()==1, "v24 Grok Bot auto progress bar")
     chk(pg.locator(".ch24 .b24.s0").count()>=1, "v24 daily bar chart")
+    chk(pg.locator(".ch24 .cu25").count()>=1, "v25 cumulative usage line")
+    chk(pg.locator(".ch24 .al25").count()>=1, "v25 cumulative allowance line")
+    chk(pg.locator(".ch24 .al25f").count()>=1, "v25 future allowance is dashed")
+    chk("누적 사용량" in pg.locator(".lg25").inner_text() and "누적 한도" in pg.locator(".lg25").inner_text(), "v25 chart legend")
+    chk(pg.locator(".gap25").count()==1 and "한도 대비" in pg.locator(".gap25").inner_text(), "v25 over/under pace chip")
+    chk(pg.locator(".tb25 tbody tr").count()>=7 and pg.locator(".tb25 thead").inner_text().find("누적 한도")>=0, "v25 table has cumulative allowance")
     chk(pg.locator(".tb24 tbody tr").count()>=7, "v24 daily table covers the week")
     chk("리셋" in pg.locator(".uhero24").inner_text(), "v24 reset countdown")
     chk(pg.locator(".gm24 .tg24.man").count()==1, "v24 manual input labeled")
@@ -593,6 +599,7 @@ with sync_playwright() as p:
     tap(pg.locator("[data-act='gman24save']")); pg.wait_for_timeout(1500)
     chk(pg.locator(".sv24.s1 .bar24 i").count()==1 and "31" in pg.locator(".sv24.s1").inner_text(), "v24 Grok manual save shows progress")
     chk(pg.locator(".ch24 .b24.s1").count()>=1, "v24 Grok manual day in chart")
+    chk(pg.locator(".ch24 .cu25.s1").count()>=1, "v25 Grok cumulative line when daily data")
     pg.reload(); pg.wait_for_timeout(1500)
     if pg.locator("#pw").count() and pg.locator("#pw").is_visible():
         pg.fill("#pw", PW); pg.click("#lf button"); pg.wait_for_timeout(3000)
