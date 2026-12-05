@@ -444,7 +444,7 @@ with sync_playwright() as p:
 
     # Bottom overlap & >=48px target check at 390x844 and 360x740
     def check_overlap(page, label):
-        for rt in ["home", "wealth", "life", "world", "play", "jarvis", "all", "globe", "photos", "memory", "docs20", "mailstats20", "places22", "wrapped22", "wx"]:
+        for rt in ["home", "wealth", "life", "world", "play", "jarvis", "all", "globe", "photos", "memory", "docs20", "mailstats20", "places22", "wrapped22", "wx", "usage24"]:
             page.evaluate(f"location.hash={rt!r}"); page.wait_for_timeout(240)
             page.evaluate("window.scrollTo(0, document.body.scrollHeight)"); page.wait_for_timeout(120)
             r = page.evaluate("""()=>{
@@ -507,7 +507,7 @@ with sync_playwright() as p:
     chk(pg.locator(".loc22 .lochip22").count()==1, "v22 home location tile")
     tap(pg.locator(".loc22 .lochip22")); pg.wait_for_timeout(800)
     chk(H()=="places22", "v22 home tile opens history")
-    chk(pg.evaluate("(document.getElementById('ver21')||{}).textContent")=="v23", "v23 version badge")
+    chk(pg.evaluate("(document.getElementById('ver21')||{}).textContent")=="v24", "v24 version badge")
     # ---- v23: 날씨 화면 · 날씨 레이어 · 이동 vs 사진 · 실시간 기록 ----
     try:
         ctx.grant_permissions(["geolocation"]); ctx.set_geolocation({"latitude": 30.521, "longitude": -97.79, "accuracy": 35})
@@ -575,6 +575,33 @@ with sync_playwright() as p:
     chk(not pg.evaluate("document.documentElement.classList.contains('live23')"), "v23 live tracking stops")
     nav("wrapped22"); pg.wait_for_timeout(900)
     chk(pg.locator("[data-act^='mvmonth23:']").count()==1, "v23 wrapped route-map button")
+    # ---- v24: 그록 · 그록봇 사용량 ----
+    nav("home"); pg.wait_for_timeout(1200)
+    chk(pg.locator(".use24h").count()==1, "v24 home usage tile")
+    chk(pg.locator(".use24h .hr24").count()==2 and "%" in pg.locator(".use24h").inner_text(), "v24 home tile two services with %")
+    tap(pg.locator(".use24h")); pg.wait_for_timeout(1000)
+    chk(H()=="usage24", "v24 home tile opens usage view")
+    chk(pg.locator(".uhero24 .rg24").count()==1 and "%" in pg.locator(".uhp24").inner_text(), "v24 usage hero ring")
+    chk(pg.locator(".sv24").count()==2, "v24 two service cards")
+    chk(pg.locator(".sv24.s0 .bar24 i").count()==1 and pg.locator(".sv24.s0 .tg24.auto").count()==1, "v24 Grok Bot auto progress bar")
+    chk(pg.locator(".ch24 .b24.s0").count()>=1, "v24 daily bar chart")
+    chk(pg.locator(".tb24 tbody tr").count()>=7, "v24 daily table covers the week")
+    chk("리셋" in pg.locator(".uhero24").inner_text(), "v24 reset countdown")
+    chk(pg.locator(".gm24 .tg24.man").count()==1, "v24 manual input labeled")
+    if pg.locator("#gm24w").count()==0: tap(pg.locator("[data-act='gman24open']").first); pg.wait_for_timeout(500)
+    pg.fill("#gm24w", "31"); pg.locator("#gm24 .gd24 input").last.fill("12")
+    tap(pg.locator("[data-act='gman24save']")); pg.wait_for_timeout(1500)
+    chk(pg.locator(".sv24.s1 .bar24 i").count()==1 and "31" in pg.locator(".sv24.s1").inner_text(), "v24 Grok manual save shows progress")
+    chk(pg.locator(".ch24 .b24.s1").count()>=1, "v24 Grok manual day in chart")
+    pg.reload(); pg.wait_for_timeout(1500)
+    if pg.locator("#pw").count() and pg.locator("#pw").is_visible():
+        pg.fill("#pw", PW); pg.click("#lf button"); pg.wait_for_timeout(3000)
+    nav("usage24"); pg.wait_for_timeout(2500)
+    chk("31" in pg.locator(".sv24.s1").inner_text(), "v24 Grok manual persists encrypted")
+    tap(pg.locator("[data-act='gman24open']").first); pg.wait_for_timeout(500)
+    pg.once("dialog", lambda d: d.accept())
+    tap(pg.locator("[data-act='gman24del']")); pg.wait_for_timeout(1200)
+    chk(pg.locator(".sv24.s1.empty").count()==1, "v24 Grok manual delete")
 
     check_overlap(pg, "390x844")
     c360 = b.new_context(viewport={"width": 360, "height": 740}, has_touch=True, is_mobile=True, reduced_motion="reduce")
