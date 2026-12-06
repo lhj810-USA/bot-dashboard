@@ -82,6 +82,14 @@ function svc26(s, i) {
   return src.replace(/<p class="src24">/, bd + `<p class="src24">`);
 }
 
+function cum26(s, k) {
+  let sum = 0, any = false;
+  for (const d of s.W.keys) {
+    if (d > k) break;
+    if (s.days[d] != null) { sum += +s.days[d]; any = true; }
+  }
+  return any ? sum : null;   // 첫 스냅샷 이전 날은 비워 둠 (0으로 단정하지 않음)
+}
 function chart26(s, i) {
   if (!s || !s.W || s.used == null) return "";
   const W = s.W, keys = W.keys, n = keys.length, w = 360, h = 228, pl = 10, pr = 30, pt = 22, pb = 36, cw = (w - pl - pr) / n;
@@ -112,9 +120,11 @@ function chart26(s, i) {
   if (aFut.length) aFut.unshift(aNow[aNow.length - 1]);
   const toP = pts => pts.map((p, n) => `${n ? "L" : "M"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
   const uPts = [];
-  keys.forEach((k, j) => { if (k <= W.today) { const c = cum25(s, k); if (c != null) uPts.push([x(j), y(c)]); } });
-  if (uPts.length && aNow.length > 1) {
-    const poly = uPts.concat(aNow.slice(1).reverse());
+  keys.forEach((k, j) => { if (k <= W.today) { const c = cum26(s, k); if (c != null) uPts.push([x(j), y(c)]); } });
+  const aMatch = [];
+  keys.forEach((k, j) => { if (k <= W.today && cum26(s, k) != null) aMatch.push([x(j), y(allow25(W, j, true))]); });
+  if (uPts.length && aMatch.length) {
+    const poly = uPts.concat(aMatch.slice().reverse());
     g += `<polygon class="sh25" fill="url(#${uid}${gp && !gp.und ? "o" : "u"})" points="${poly.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ")}"/>`;
   }
   g += `<path class="al25" d="${toP(aNow)}"/>`;
@@ -133,11 +143,11 @@ function table26(s) {
   const W = s.W;
   const rows = W.keys.map((k, i) => {
     const L = dlab24(k), fut = k > W.today, today = k === W.today;
-    const cu = fut ? null : cum25(s, k), al = allow25(W, i, true), gp = (!fut && cu != null) ? gap25(cu, today ? allow25(W, i, true) : allow25(W, i, false)) : null;
+    const cu = fut ? null : cum26(s, k), al = allow25(W, i, true), gp = (!fut && cu != null) ? gap25(cu, today ? allow25(W, i, true) : allow25(W, i, false)) : null;
     const est = !fut && s.est && s.est[k] && (s.days[k] || 0) > 0;
     return `<tr class="${today ? "on" : ""}${fut ? " fut" : ""}"><th>${L.dow} <span>${L.md}</span>${i === 0 ? `<em>${new Date(W.start).getHours()}:${String(new Date(W.start).getMinutes()).padStart(2, "0")}~</em>` : i === W.keys.length - 1 ? `<em>~${new Date(W.reset).getHours()}:${String(new Date(W.reset).getMinutes()).padStart(2, "0")}</em>` : ""}</th>
-      <td class="s${s.auto && s.name === "그록" ? "1" : "0"}">${fut ? "" : pct24(s.days[k] || 0, 1)}${est ? `<em class="est26">추정</em>` : ""}</td>
-      <td class="cm">${fut ? "" : pct24(cu || 0, 1)}</td>
+      <td class="s${s.auto && s.name === "그록" ? "1" : "0"}">${fut ? "" : (s.days[k] == null && cu == null ? "—" : pct24(s.days[k] || 0, 1))}${est ? `<em class="est26">추정</em>` : ""}</td>
+      <td class="cm">${fut || cu == null ? (fut ? "" : "—") : pct24(cu, 1)}</td>
       <td class="al">${pct24(today || !fut ? al : allow25(W, i, false), 1)}</td>
       <td class="gp ${gp ? (gp.und ? "und" : "ovr") : ""}">${gp && !fut ? (gp.d > 0 ? "+" : "−") + pct24(Math.abs(gp.d), 1).replace("%", "") + "%p" : fut ? "—" : ""}</td></tr>`;
   }).join("");
