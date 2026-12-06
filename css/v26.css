@@ -1,0 +1,9 @@
+/* v26 — 그록 자동 기록, 서비스별 차트 */
+.ug26{grid-column:1/-1;margin:8px 0 0;padding-top:10px;border-top:1px solid rgba(255,255,255,.06);font-size:12.5px;color:var(--tx);display:flex;align-items:center;gap:6px}
+.bd26{margin:0;font-size:11.5px;color:var(--sub)}
+.est26{display:inline;margin-left:4px;font-size:9.5px;font-style:normal;font-weight:600;color:var(--sub);letter-spacing:.02em}
+.gm26n b{font-weight:650;color:var(--tx)}
+.lg25 i.bar{width:8px;height:8px;border-radius:2px;background:currentColor;opacity:.85;margin-left:0}
+.uc26g .lg25 i.bar,.uc26g .b24.s1{color:#F0ABFC}
+.uc26g .v24.s1{fill:#F5D0FE}
+.ch26 .v24{font-size:9px}
