@@ -590,7 +590,7 @@ with sync_playwright() as p:
     chk(pg.locator(".ch24 .al25f").count()>=1, "v25 future allowance is dashed")
     chk("누적 사용량" in pg.locator(".uc26b .lg25, .lg25").first.inner_text() and "누적 한도" in pg.locator(".uc26b .lg25, .lg25").first.inner_text(), "v25 chart legend")
     chk(pg.locator(".gap25").count()>=1 and "한도 대비" in pg.locator(".uc26b .gap25, .gap25").first.inner_text(), "v25 over/under pace chip")
-    chk(pg.locator(".tb25 tbody tr").count()>=7 and pg.locator(".tb25 thead").inner_text().find("누적 한도")>=0, "v25 table has cumulative allowance")
+    chk(pg.locator(".tb25 tbody tr").count()>=7 and "누적 한도" in pg.locator(".tb25 thead").first.inner_text(), "v25 table has cumulative allowance")
     chk(pg.locator(".tb24 tbody tr").count()>=7, "v24 daily table covers the week")
     chk("리셋" in pg.locator(".uhero24").inner_text(), "v24 reset countdown")
     chk(pg.locator(".sv24.s1 .tg24.auto").count()==1 and "6%" in pg.locator(".sv24.s1").inner_text(), "v26 Grok auto 6% from grok.com")
